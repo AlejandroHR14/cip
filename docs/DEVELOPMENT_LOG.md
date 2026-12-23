@@ -1,5 +1,61 @@
 # CIP — Development Log
 
+## 2026-12-22 — Iteración 1: cierre de logging, errores, infraestructura, calidad y readiness
+
+### Objetivo
+
+Completar CIP-004, CIP-007, CIP-008, CIP-009 y CIP-010 sin iniciar Market Data ni Ollama.
+
+### Funcionalidades desarrolladas
+
+- Logging JSON con `LOG_LEVEL`, request ID y redacción de secretos.
+- Envelope de error uniforme documentado en ADR-009.
+- SQLAlchemy 2 async y Redis asyncio administrados por lifespan.
+- `/api/v1/health` como liveness y `/api/v1/ready` como readiness.
+- Ruff, mypy strict, ESLint, Prettier y Vitest.
+- Workflow de GitHub Actions y overlay Compose de integración.
+- Nginx reenvía `X-Request-ID`.
+
+No se implementó CIP-011 a CIP-016 ni se inició Ollama.
+
+### Archivos relevantes
+
+- `backend/app/core/logging.py`, `context.py`, `middleware/request_context.py`
+- `backend/app/core/exceptions.py`, `database.py`, `redis.py`, `resources.py`, `lifespan.py`
+- `backend/app/api/exception_handlers.py`, `routes/health.py`
+- `backend/tests/`, `compose.test.yml`, `.github/workflows/ci.yml`
+- `frontend/src/App.test.tsx`, `eslint.config.js`
+- `docs/DECISIONS/ADR-009-API-ERROR-ENVELOPE.md`
+
+### Pruebas y validaciones ejecutadas
+
+- `uv lock --check`, `ruff check`, `ruff format --check`, `mypy app tests`: exitosos.
+- `uv run pytest -q`: `18 passed, 1 skipped`.
+- `uv run pytest -q -m integration`: `1 passed`.
+- Frontend: lint, format, typecheck, `3` tests Vitest, build y `npm audit --audit-level=high` exitosos.
+- Stack Docker: cuatro servicios healthy; health/ready directos y vía Nginx `200`.
+- Redis pausado: health `200`, ready `503`; restaurado: ready `200`.
+- PostgreSQL pausado: health `200`, ready `503`; restaurado: ready `200`.
+- Shutdown backend: log `infrastructure.closed`.
+- Volumen PostgreSQL: probe sobrevivió a `docker compose down`.
+- GitHub Actions run `51237458993`: falló porque `setup-python` no encontró 3.12.10 en Ubuntu 26.04.
+- CI se corrigió para instalar Python con `uv python install` en Ubuntu 24.04.
+- GitHub Actions run `51238104713`: backend, frontend, integración y Compose verdes.
+
+### Resultado
+
+CIP-004, CIP-007, CIP-008, CIP-009 y CIP-010 quedan completadas. CIP-005 permanece diferida. Avance global: 9/63 (14.29%). No se inició Iteración 2A.
+
+### Problemas conocidos
+
+- Logs de Uvicorn incluyen `color_message` ANSI.
+- Secretos Compose siguen visibles por inspección privilegiada del contenedor.
+- CIP-005 permanece diferida.
+
+### Próximos pasos
+
+Revisar el handoff. No iniciar Iteración 2A sin aprobación explícita.
+
 ## 2026-12-22 — Iteración 1: entorno reproducible y validación Docker
 
 ### Objetivo

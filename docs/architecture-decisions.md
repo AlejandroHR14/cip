@@ -10,5 +10,6 @@ Este archivo se conserva como índice compatible con la documentación inicial. 
 - [ADR-006 — API versionada y acceso same-origin](DECISIONS/ADR-006-VERSIONED-SAME-ORIGIN-API.md)
 - [ADR-007 — Integridad temporal y prevención de sesgos](DECISIONS/ADR-007-TEMPORAL-INTEGRITY.md)
 - [ADR-008 — Dependencias reproducibles con uv y npm](DECISIONS/ADR-008-REPRODUCIBLE-DEPENDENCIES.md)
+- [ADR-009 — Contrato uniforme de errores API](DECISIONS/ADR-009-API-ERROR-ENVELOPE.md)
 
 Los identificadores ADR no se reutilizan. Cambios de una decisión aceptada se registran mediante un ADR nuevo que la sustituye, sin reescribir silenciosamente el historial.

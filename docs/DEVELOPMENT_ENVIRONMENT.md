@@ -31,7 +31,11 @@ Commands:
 ```powershell
 cd backend
 uv sync --frozen
+uv lock --check
 uv run python --version
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy app tests
 uv run pytest
 ```
 
@@ -60,12 +64,15 @@ Commands:
 ```powershell
 cd frontend
 npm ci
-npm run build
-npm audit
+npm run lint
+npm run format
+npm run typecheck
 npm test
+npm run build
+npm audit --audit-level=high
 ```
 
-`npm test` currently reports “No test files found” and exits with code 1. This is a known quality gap, not a passing suite.
+Vitest valida los estados checking, online y offline de `App.tsx`.
 
 ## Local stack without native databases
 
@@ -83,12 +90,23 @@ docker compose up --build -d
 docker compose ps
 
 curl.exe --fail http://127.0.0.1:8000/api/v1/health
+curl.exe --fail http://127.0.0.1:8000/api/v1/ready
 curl.exe --fail http://127.0.0.1:8080/api/v1/health
+curl.exe --fail http://127.0.0.1:8080/api/v1/ready
 docker compose exec postgres pg_isready -U cip -d cip
 docker compose exec redis redis-cli ping
+docker compose logs backend --tail 50
 ```
 
-Expected services: `postgres`, `redis`, `backend` and `frontend`, all healthy. `docker compose ps ollama` must be empty unless AI work was explicitly approved.
+Expected services: `postgres`, `redis`, `backend` and `frontend`, all healthy. `/health` is liveness and stays `200` if the process is up. `/ready` checks PostgreSQL (`SELECT 1`) and Redis (`PING`) with timeouts and returns `503` if either dependency is unavailable. `docker compose ps ollama` must be empty unless AI work was explicitly approved.
+
+If readiness fails:
+
+1. `docker compose ps` to see which service is unhealthy.
+2. `docker compose logs postgres redis backend`.
+3. Confirm `POSTGRES_PASSWORD` is URL-safe and present in `.env`.
+4. Restore a paused dependency with `docker compose unpause <service>` or `docker compose start <service>`.
+5. Recheck `/api/v1/ready`. Do not run `docker compose down --volumes` unless data loss is intentional.
 
 Stop containers while preserving data volumes:
 
@@ -120,14 +138,33 @@ Set `FRONTEND_BIND_IP` or `BACKEND_BIND_IP` to a non-loopback address only for a
 - A production secret accidentally committed must be revoked and rotated; a later deletion is insufficient.
 - Compose currently interpolates `POSTGRES_PASSWORD` into `DATABASE_URL`, so use a URL-safe value. A production secret-file integration remains future hardening.
 
-## Quality tooling evaluation
+## Quality tooling
 
-No lint/format dependency was added in this preparation task. Recommended CIP-009 stack:
+Installed CIP-009 stack:
 
-- **Python lint and format: Ruff.** One fast tool replaces multiple overlapping linters/import sorters and provides deterministic formatting.
-- **Python typing: mypy.** Mature support for CI and typed FastAPI/Pydantic/SQLAlchemy code. Adopt strictness incrementally per module.
-- **TypeScript typing: `tsc`.** Already authoritative through `tsc -b`; no second type checker is needed.
-- **TypeScript/React lint: ESLint with typescript-eslint and react-hooks.** Catches semantic and hooks issues that TypeScript does not.
-- **Frontend formatting: Prettier.** Useful for TSX/CSS/JSON after formatting policy is approved; it should not duplicate ESLint rules.
+- **Python lint and format: Ruff.**
+- **Python typing: mypy in strict mode.**
+- **TypeScript typing: `tsc`.**
+- **TypeScript/React lint: ESLint with typescript-eslint and react-hooks.**
+- **Frontend formatting: Prettier.**
+- **Frontend tests: Vitest + Testing Library.**
 
-Before adding these dependencies, define exact scripts, baseline rules and CI gates in a dedicated CIP-009 change. Avoid Git hooks until checks are stable in CI.
+GitHub Actions runs these gates on pull requests and pushes to `main`. The green run for this closure is https://github.com/AlejandroHR14/cip/actions/runs/51238104713. Avoid Git hooks until CI remains stable.
+
+## Integration tests
+
+Unit tests do not need Docker. Real PostgreSQL/Redis checks use the Compose overlay:
+
+```powershell
+$env:POSTGRES_PASSWORD = "replace_with_a_url_safe_password"
+docker compose -f docker-compose.yml -f compose.test.yml up -d --wait postgres redis
+$env:CIP_RUN_INTEGRATION_TESTS = "1"
+$env:DATABASE_URL = "postgresql+asyncpg://cip:$($env:POSTGRES_PASSWORD)@127.0.0.1:55432/cip"
+$env:REDIS_URL = "redis://127.0.0.1:56379/0"
+cd backend
+uv run pytest -q -m integration
+cd ..
+docker compose -f docker-compose.yml -f compose.test.yml down --volumes
+```
+
+The overlay publishes PostgreSQL and Redis only on loopback for the duration of the test.

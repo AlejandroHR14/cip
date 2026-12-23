@@ -29,6 +29,7 @@ htmlcov/
 node_modules/
 dist/
 .vite/
+*.tsbuildinfo
 coverage/
 
 # Temporary and local files
