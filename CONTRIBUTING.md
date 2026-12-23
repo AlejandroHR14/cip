@@ -31,13 +31,20 @@ Run the checks relevant to the change:
 ```powershell
 cd backend
 uv sync --frozen
+uv lock --check
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy app tests
 uv run pytest
 
 cd ..\frontend
 npm ci
-npm run build
-# Required after the first frontend test is added under CIP-009:
+npm run lint
+npm run format
+npm run typecheck
 npm test
+npm run build
+npm audit --audit-level=high
 
 cd ..
 docker compose config --quiet
@@ -46,7 +53,7 @@ docker compose ps
 ```
 
 Do not claim a check passed if it was skipped or failed before collecting tests.
-Until CIP-009 adds the first frontend test, `npm test` is an expected failing diagnostic and is not a merge gate.
+GitHub Actions must stay green on pull requests and pushes to `main`.
 
 ## Scope and documentation
 

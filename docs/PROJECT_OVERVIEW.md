@@ -70,14 +70,14 @@ La IA nunca se comunica directamente con el Execution Engine.
 
 ## Estado general verificado al 2026-12-22
 
-La fundación existe, pero no está cerrada:
+La fundación está avanzada, pero Iteración 1 no está cerrada:
 
-- Git está inicializado, sincronizado con `origin/main` en GitHub y cuenta con política de contribución/exclusión de secretos.
-- Python 3.12.10 y Node.js 22.22.0 están validados; `uv.lock` y `package-lock.json` fijan dependencias.
-- El test backend pasa con pytest; el frontend compila y responde integrado mediante Nginx.
-- Docker Compose construye y ejecuta PostgreSQL, Redis, backend y frontend con healthchecks; Ollama no se inicia.
-- Backend y frontend publican solo en loopback; PostgreSQL y Redis permanecen internos.
-- Preparado, no implementado: conexiones de aplicación a PostgreSQL/Redis, Ollama y Binance.
-- Ausente: migraciones Alembic, logging estructurado, manejo centralizado de excepciones, readiness de dependencias, tests frontend, lint/tipado backend y CI.
+- Git está inicializado y el trabajo de cierre vive en `feat/iteration-1-foundation-completion`.
+- El backend abre conexiones reales a PostgreSQL y Redis, con liveness y readiness separados.
+- Los logs son JSON, cada request tiene `X-Request-ID` y los errores usan el envelope de ADR-009.
+- Ruff, mypy, ESLint, Prettier y Vitest pasan en local.
+- Docker Compose valida health/readiness; Ollama no se inicia.
+- CIP-009 permanece abierto hasta que GitHub Actions quede verde.
+- Ausente: migraciones Alembic, Market Data, Ollama en ejecución y despliegue productivo.
 
 El avance ejecutivo y los bloqueantes se mantienen en [PROJECT_STATUS.md](PROJECT_STATUS.md). Los identificadores inmutables y el orden de entrega se mantienen en [ROADMAP.md](ROADMAP.md).

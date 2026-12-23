@@ -6,7 +6,7 @@
 - `[ ]` **En progreso:** existe trabajo parcial, pero no cumple todos los criterios.
 - `[x]` **Completada:** satisface criterios y tiene evidencia verificable.
 
-El porcentaje se calcula únicamente con tareas `[x]`. Estado actual: **4/63 = 6.35%**.
+El porcentaje se calcula únicamente con tareas `[x]`. Estado actual: **8/63 = 12.70%**.
 
 ## Iteración 1 — Fundación formal y operativa
 
@@ -28,11 +28,11 @@ El porcentaje se calcula únicamente con tareas `[x]`. Estado actual: **4/63 = 6
 - **Dependencias:** CIP-002.
 - **Evidencia/pruebas:** Node.js 22.22.0; `npm ci`, `npm run build` y `npm audit` exitosos; API respondió mediante Nginx en `127.0.0.1:8080/api/v1/health`. Tests frontend siguen bajo CIP-009.
 
-### [ ] CIP-004 — PostgreSQL y Redis en Docker Compose
-- **Estado:** En progreso.
+### [x] CIP-004 — PostgreSQL y Redis en Docker Compose
+- **Estado:** Completada.
 - **Criterios de aceptación:** servicios con persistencia y healthchecks; configuración Compose válida; conectividad real desde backend.
 - **Dependencias:** CIP-001.
-- **Evidencia/pruebas:** Compose config/build/up exitosos; PostgreSQL y Redis healthy; `pg_isready` y `redis-cli ping` exitosos. La aplicación todavía no abre conexiones, por lo que la tarea no está completada.
+- **Evidencia/pruebas:** engine SQLAlchemy async y cliente Redis viven en el lifespan; `uv run pytest -q -m integration` resultó `1 passed`; `/api/v1/ready` devolvió `database=ok` y `cache=ok`; el cierre registró `infrastructure.closed`; un probe de volumen sobrevivió a `docker compose down`.
 
 ### [ ] CIP-005 — Ollama opcional mediante profile
 - **Estado:** En progreso.
@@ -46,29 +46,29 @@ El porcentaje se calcula únicamente con tareas `[x]`. Estado actual: **4/63 = 6
 - **Dependencias:** ninguna.
 - **Evidencia/pruebas:** documentos bajo `docs/` creados; 63 IDs contrastados entre roadmap/checklist, enlaces revisados, linter sin errores y revisión independiente de consistencia aplicada el 2026-12-22.
 
-### [ ] CIP-007 — Logging estructurado y request ID
-- **Estado:** Pendiente.
+### [x] CIP-007 — Logging estructurado y request ID
+- **Estado:** Completada.
 - **Criterios de aceptación:** logs JSON configurables; request/correlation ID; secretos y payloads sensibles filtrados; pruebas.
 - **Dependencias:** CIP-002.
-- **Evidencia/pruebas:** no implementado.
+- **Evidencia/pruebas:** formatter JSON con `LOG_LEVEL`; middleware `X-Request-ID`; tests de generación, preservación, rechazo de IDs inseguros y redacción; logs Docker mostraron `request_id` y ningún secreto.
 
-### [ ] CIP-008 — Excepciones centralizadas y errores API
-- **Estado:** Pendiente.
+### [x] CIP-008 — Excepciones centralizadas y errores API
+- **Estado:** Completada.
 - **Criterios de aceptación:** taxonomía de errores; handlers FastAPI; respuesta estable y sin detalles internos; pruebas.
 - **Dependencias:** CIP-002.
-- **Evidencia/pruebas:** no implementado.
+- **Evidencia/pruebas:** envelope ADR-009; tests 404/409/422/500; 404 real devolvió `NOT_FOUND` con `request_id`; validación omitió el valor de entrada; 500 ocultó el mensaje interno.
 
 ### [ ] CIP-009 — Toolchain reproducible y CI
 - **Estado:** En progreso.
 - **Criterios de aceptación:** Python 3.12 y Node 22 fijados; lockfiles; dependencias runtime/dev separadas; lint, tipado, tests y builds en CI.
 - **Dependencias:** CIP-001 a CIP-003.
-- **Evidencia/pruebas:** `.python-version`, `.node-version`, `pyproject.toml`, `uv.lock`, engines npm y `package-lock.json` validados; runtime/dev Python separados; faltan lint, typecheck backend, tests frontend y CI.
+- **Evidencia/pruebas:** Ruff, mypy strict, ESLint, Prettier, Vitest (3 tests) y workflow `.github/workflows/ci.yml` existen y pasaron en local. CI de GitHub aún no está verde: el primer run falló porque `setup-python` no encontró 3.12.10 en Ubuntu 26.04. No se marca completada hasta un run verde.
 
-### [ ] CIP-010 — Seguridad, readiness y operación local
-- **Estado:** En progreso.
+### [x] CIP-010 — Seguridad, readiness y operación local
+- **Estado:** Completada.
 - **Criterios de aceptación:** liveness/readiness separados; healthchecks de app; bind de red documentado; secretos sin defaults inseguros; runbook local.
 - **Dependencias:** CIP-002, CIP-004, CIP-007 a CIP-009.
-- **Evidencia/pruebas:** contraseña default eliminada; backend/frontend en loopback; healthchecks y runbook local validados. Faltan readiness de dependencias, secret files/manager y hardening de producción.
+- **Evidencia/pruebas:** `/health` permaneció 200 con Redis o PostgreSQL en pausa; `/ready` devolvió 503 y recuperó 200; Compose usa readiness; runbook actualizado. CIP-009 sigue abierto, pero los criterios propios de CIP-010 quedaron verificados. El orden de dependencia del checklist no impide validar readiness una vez CIP-004/007/008 existen.
 
 ## Iteración 2A — REST histórico y persistencia
 

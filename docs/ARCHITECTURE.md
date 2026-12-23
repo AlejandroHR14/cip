@@ -10,16 +10,17 @@ La arquitectura se inspira en Clean Architecture sin exigir capas o clases vací
 
 La implementación actual es una fundación, no el monolito modular completo:
 
-- `backend/app/main.py`: composición FastAPI, CORS y rutas.
-- `backend/app/core/config.py`: configuración basada en entorno.
-- `backend/app/api/routes/health.py`: liveness.
+- `backend/app/main.py`: factory FastAPI, CORS, middleware de request ID y handlers de error.
+- `backend/app/core/`: configuración, logging JSON, lifespan y recursos PostgreSQL/Redis.
+- `backend/app/api/routes/health.py`: liveness `/health` y readiness `/ready`.
 - `frontend/src/App.tsx`: pantalla fundacional y consulta de liveness.
-- `frontend/nginx.conf`: SPA y proxy same-origin hacia backend.
+- `frontend/nginx.conf`: SPA, proxy same-origin y reenvío de `X-Request-ID`.
 - `docker-compose.yml`: PostgreSQL, Redis, backend, frontend y Ollama opcional.
 - `backend/pyproject.toml` + `backend/uv.lock`: dependencias Python 3.12 reproducibles.
 - `frontend/package.json` + `frontend/package-lock.json`: dependencias Node.js 22 reproducibles.
+- `.github/workflows/ci.yml`: quality gates e integración PostgreSQL/Redis.
 
-PostgreSQL, Redis, HTTPX y Ollama no están conectados al código de aplicación. No existen todavía módulos de dominio, migraciones, repositorios, workers ni datos de mercado.
+El backend ya abre conexiones administradas a PostgreSQL y Redis. HTTPX está disponible para futuras integraciones. Ollama sigue desconectado. No existen todavía módulos de dominio de mercado, migraciones, repositorios de velas, workers ni datos de mercado.
 
 ## 3. Estructura objetivo evolutiva
 
@@ -116,7 +117,7 @@ Durante V1 son límites arquitectónicos documentados, no funcionalidad activa. 
 
 ## 6. Comunicación entre componentes
 
-Los flujos siguientes describen el diseño objetivo. En el estado actual solo existe la consulta HTTP de liveness; la ingesta y los módulos de inteligencia se implementarán en sus iteraciones.
+Los flujos siguientes describen el diseño objetivo. En el estado actual existen liveness, readiness, logging, errores uniformes y conexiones de infraestructura; la ingesta y los módulos de inteligencia se implementarán en sus iteraciones.
 
 ### Consulta HTTP
 
@@ -200,11 +201,10 @@ La configuración de desarrollo no se considera automáticamente apta para produ
 
 ## 12. Riesgos arquitectónicos actuales
 
-1. No hay CI, lint ni análisis de tipos backend automatizados.
-2. PostgreSQL/Redis están declarados, pero la aplicación no verifica readiness ni abre conexiones.
-3. El frontend no tiene tests; `npm test` falla por ausencia de archivos.
-4. El TestClient backend emite una advertencia de deprecación de Starlette respecto a `httpx`.
-5. Los secretos de Compose se interpolan como variables de entorno; producción requiere hardening.
-6. Imágenes base y servicios todavía necesitan una política de actualización/pin para producción.
+1. CIP-009 sigue abierto hasta que GitHub Actions quede verde.
+2. Los secretos de Compose se interpolan como variables de entorno; producción requiere hardening.
+3. Los logs de Uvicorn todavía serializan `color_message` con ANSI.
+4. Imágenes base y servicios todavía necesitan una política de actualización/pin para producción.
+5. Ollama permanece opcional y no evaluado en hardware.
 
-Estos riesgos pertenecen a Iteración 1 y deben resolverse antes de declarar lista la fundación.
+Estos riesgos no autorizan a iniciar Market Data. CIP-009 debe cerrarse antes de declarar terminada Iteración 1.

@@ -55,15 +55,18 @@ URLs locales:
 - API: http://localhost:8000
 - Swagger: http://localhost:8000/docs
 - Health: http://localhost:8000/api/v1/health
+- Ready: http://localhost:8000/api/v1/ready
 
 Comprobación:
 
 ```powershell
 curl.exe --fail http://127.0.0.1:8000/api/v1/health
+curl.exe --fail http://127.0.0.1:8000/api/v1/ready
 curl.exe --fail http://127.0.0.1:8080/api/v1/health
+curl.exe --fail http://127.0.0.1:8080/api/v1/ready
 ```
 
-Respuesta esperada:
+Respuesta esperada de liveness:
 
 ```json
 {"status":"ok"}
@@ -85,6 +88,10 @@ La API de Ollama queda publicada únicamente en loopback del host. No expongas e
 ```powershell
 cd backend
 uv sync --frozen
+uv lock --check
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy app tests
 uv run pytest
 ```
 
@@ -95,12 +102,15 @@ uv run pytest
 ```powershell
 cd frontend
 npm ci
+npm run lint
+npm run format
+npm run typecheck
+npm test
 npm run build
 npm audit
-npm test
 ```
 
-El build está validado con Node.js 22. Actualmente no existen tests frontend y `npm test` termina con código 1; no debe interpretarse como una suite aprobada.
+Vitest cubre los estados checking/online/offline de la consulta de liveness.
 
 ## Iteración 1 — alcance
 
