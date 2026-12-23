@@ -16,21 +16,19 @@ concurrency:
 jobs:
   backend:
     name: Backend quality
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     defaults:
       run:
         working-directory: backend
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-python@v7.1.0
-        with:
-          python-version-file: .python-version
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           version: "0.14.0"
           enable-cache: true
           cache-dependency-glob: backend/uv.lock
+      - run: uv python install
       - run: uv sync --frozen
       - run: uv lock --check
       - run: uv run ruff check .
@@ -40,7 +38,7 @@ jobs:
 
   frontend:
     name: Frontend quality
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     defaults:
       run:
@@ -62,7 +60,7 @@ jobs:
 
   integration:
     name: PostgreSQL and Redis integration
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       POSTGRES_PASSWORD: cip_ci_url_safe_password
@@ -71,15 +69,14 @@ jobs:
       REDIS_URL: redis://127.0.0.1:56379/0
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-python@v7.1.0
-        with:
-          python-version-file: .python-version
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           version: "0.14.0"
           enable-cache: true
           cache-dependency-glob: backend/uv.lock
       - run: docker compose -p cip-ci -f docker-compose.yml -f compose.test.yml up -d --wait postgres redis
+      - run: uv python install
+        working-directory: backend
       - run: uv sync --frozen
         working-directory: backend
       - run: uv run pytest -q -m integration
@@ -90,7 +87,7 @@ jobs:
 
   compose:
     name: Docker Compose configuration
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     env:
       POSTGRES_PASSWORD: cip_ci_url_safe_password
