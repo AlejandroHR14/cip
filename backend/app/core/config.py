@@ -1,5 +1,7 @@
 from functools import lru_cache
+from typing import Literal
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -9,9 +11,14 @@ class Settings(BaseSettings):
     environment: str = "development"
     api_v1_prefix: str = "/api/v1"
     cors_origins: str = "http://localhost:5173,http://localhost:8080"
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
 
     database_url: str | None = None
     redis_url: str | None = None
+    database_connect_timeout_seconds: float = Field(default=5.0, gt=0, le=60)
+    redis_connect_timeout_seconds: float = Field(default=3.0, gt=0, le=60)
+    redis_socket_timeout_seconds: float = Field(default=3.0, gt=0, le=60)
+    readiness_timeout_seconds: float = Field(default=2.0, gt=0, le=30)
 
     # Reserved for public market-data access in Iteration 2. No exchange secrets here.
     binance_market_data_enabled: bool = False
