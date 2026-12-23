@@ -38,22 +38,23 @@ No se implementó CIP-011 a CIP-016 ni se inició Ollama.
 - PostgreSQL pausado: health `200`, ready `503`; restaurado: ready `200`.
 - Shutdown backend: log `infrastructure.closed`.
 - Volumen PostgreSQL: probe sobrevivió a `docker compose down`.
-- GitHub Actions run `51237458993`: frontend y Compose verdes; backend e integración fallaron porque `setup-python` no encontró 3.12.10 en Ubuntu 26.04.
+- GitHub Actions run `51237458993`: falló porque `setup-python` no encontró 3.12.10 en Ubuntu 26.04.
+- CI se corrigió para instalar Python con `uv python install` en Ubuntu 24.04.
+- GitHub Actions run `51238104713`: backend, frontend, integración y Compose verdes.
 
 ### Resultado
 
-CIP-004, CIP-007, CIP-008 y CIP-010 quedan completadas. CIP-009 permanece en progreso hasta CI verde. Avance global: 8/63 (12.70%). Iteración 1 sigue abierta.
+CIP-004, CIP-007, CIP-008, CIP-009 y CIP-010 quedan completadas. CIP-005 permanece diferida. Avance global: 9/63 (14.29%). No se inició Iteración 2A.
 
 ### Problemas conocidos
 
-- CI todavía no está verde en GitHub.
 - Logs de Uvicorn incluyen `color_message` ANSI.
 - Secretos Compose siguen visibles por inspección privilegiada del contenedor.
 - CIP-005 permanece diferida.
 
 ### Próximos pasos
 
-Corregir CI, obtener checks verdes y solo entonces revisar el handoff. No iniciar Iteración 2A.
+Revisar el handoff. No iniciar Iteración 2A sin aprobación explícita.
 
 ## 2026-12-22 — Iteración 1: entorno reproducible y validación Docker
 

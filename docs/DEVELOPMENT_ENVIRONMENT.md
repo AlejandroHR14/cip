@@ -149,7 +149,7 @@ Installed CIP-009 stack:
 - **Frontend formatting: Prettier.**
 - **Frontend tests: Vitest + Testing Library.**
 
-GitHub Actions runs these gates on pull requests and pushes to `main`. CIP-009 is not complete until that workflow is green. Avoid Git hooks until CI is stable.
+GitHub Actions runs these gates on pull requests and pushes to `main`. The green run for this closure is https://github.com/AlejandroHR14/cip/actions/runs/51238104713. Avoid Git hooks until CI remains stable.
 
 ## Integration tests
 

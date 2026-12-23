@@ -3,47 +3,43 @@
 **Actualizado:** 2026-12-22  
 **Fase actual:** V1 — Crypto Intelligence Platform  
 **Iteración actual:** Iteración 1 — Fundación formal y operativa  
-**Avance verificable:** 8/63 tareas = **12.70%**
+**Avance verificable:** 9/63 tareas = **14.29%**
 
 ## Resumen ejecutivo
 
-La fundación operativa ya conecta FastAPI con PostgreSQL y Redis, expone liveness y readiness, registra logs JSON con request ID y responde errores con un contrato uniforme. Las herramientas de calidad locales pasan. La Iteración 1 permanece abierta porque CIP-009 exige CI verde en GitHub y el primer run falló al instalar Python 3.12.10 en Ubuntu 26.04.
-
-No se inició Market Data ni Ollama.
+CIP-004, CIP-007, CIP-008, CIP-009 y CIP-010 quedaron cerradas con evidencia local y CI verde. FastAPI conecta PostgreSQL y Redis, distingue liveness de readiness, registra JSON con request ID y responde errores con un contrato uniforme. CIP-005 permanece diferida: Ollama es opcional y no se inició. Iteración 2A no se ha empezado.
 
 ## Últimas funcionalidades completadas
 
 - **CIP-004:** integración real de PostgreSQL y Redis desde el backend.
 - **CIP-007:** logging JSON, request ID y redacción de secretos.
 - **CIP-008:** excepciones centralizadas y envelope de error.
+- **CIP-009:** Ruff, mypy, ESLint, Prettier, Vitest y GitHub Actions verdes.
 - **CIP-010:** readiness real, degradación controlada y runbook local.
 
 ## Trabajo en progreso
 
-- **CIP-005:** Ollama permanece opcional y no se inició; falta evaluación de hardware cuando se apruebe.
-- **CIP-009:** Ruff, mypy, ESLint, Prettier, Vitest y el workflow existen; falta un run de GitHub Actions en verde.
+- **CIP-005:** Ollama permanece opcional y fuera del arranque base; falta evaluación de hardware cuando se apruebe.
 
 ## Trabajo pendiente inmediato
 
-- Corregir CI para instalar Python 3.12 de forma reproducible y obtener checks verdes.
-- No comenzar CIP-011 hasta revisión del handoff y aprobación explícita.
+- Revisar el handoff y, solo con aprobación explícita, comenzar CIP-011.
+- No fusionar a `main` sin revisión del PR draft.
 
 ## Bloqueantes de validación
 
-1. GitHub Actions falló en `setup-python` porque Ubuntu 26.04 no ofrece CPython 3.12.10.
-2. CIP-005 sigue diferida por decisión de no iniciar Ollama.
-3. No existe configuración de producción aprobada para Ubuntu/Contabo; eso pertenece a una etapa posterior.
+1. CIP-005 sigue diferida por decisión de no iniciar Ollama.
+2. No existe configuración de producción aprobada para Ubuntu/Contabo.
 
 ## Riesgos principales
 
 - Los secretos de Compose siguen visibles para usuarios privilegiados mediante inspección del contenedor.
 - Los logs de Uvicorn todavía incluyen `color_message` con códigos ANSI dentro del JSON.
-- CIP-009 no puede declararse cerrado mientras CI no esté verde.
-- PostgreSQL/Redis ya están integrados; Ollama sigue siendo scaffolding opcional.
+- Ollama sigue siendo scaffolding opcional, no una integración de aplicación.
 
 ## Próxima iteración recomendada
 
-Cerrar CIP-009 con CI verde. Después, revisar este handoff y solo entonces aprobar **Iteración 2A (CIP-011 a CIP-016)**.
+Revisar este cierre y, únicamente con aprobación explícita, comenzar **Iteración 2A (CIP-011 a CIP-016)**: contrato de proveedor, Binance REST público, OHLCV, validación, Alembic/PostgreSQL e idempotencia.
 
 ## Decisiones pendientes de aprobación
 

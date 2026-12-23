@@ -70,14 +70,13 @@ La IA nunca se comunica directamente con el Execution Engine.
 
 ## Estado general verificado al 2026-12-22
 
-La fundación está avanzada, pero Iteración 1 no está cerrada:
+La fundación operativa de Iteración 1 está validada, con CIP-005 diferida:
 
-- Git está inicializado y el trabajo de cierre vive en `feat/iteration-1-foundation-completion`.
+- Git está inicializado y el cierre vive en `feat/iteration-1-foundation-completion`.
 - El backend abre conexiones reales a PostgreSQL y Redis, con liveness y readiness separados.
 - Los logs son JSON, cada request tiene `X-Request-ID` y los errores usan el envelope de ADR-009.
-- Ruff, mypy, ESLint, Prettier y Vitest pasan en local.
+- Ruff, mypy, ESLint, Prettier, Vitest y GitHub Actions están verdes.
 - Docker Compose valida health/readiness; Ollama no se inicia.
-- CIP-009 permanece abierto hasta que GitHub Actions quede verde.
 - Ausente: migraciones Alembic, Market Data, Ollama en ejecución y despliegue productivo.
 
 El avance ejecutivo y los bloqueantes se mantienen en [PROJECT_STATUS.md](PROJECT_STATUS.md). Los identificadores inmutables y el orden de entrega se mantienen en [ROADMAP.md](ROADMAP.md).

@@ -201,10 +201,9 @@ La configuración de desarrollo no se considera automáticamente apta para produ
 
 ## 12. Riesgos arquitectónicos actuales
 
-1. CIP-009 sigue abierto hasta que GitHub Actions quede verde.
-2. Los secretos de Compose se interpolan como variables de entorno; producción requiere hardening.
-3. Los logs de Uvicorn todavía serializan `color_message` con ANSI.
-4. Imágenes base y servicios todavía necesitan una política de actualización/pin para producción.
-5. Ollama permanece opcional y no evaluado en hardware.
+1. Los secretos de Compose se interpolan como variables de entorno; producción requiere hardening.
+2. Los logs de Uvicorn todavía serializan `color_message` con ANSI.
+3. Imágenes base y servicios todavía necesitan una política de actualización/pin para producción.
+4. Ollama permanece opcional y no evaluado en hardware.
 
-Estos riesgos no autorizan a iniciar Market Data. CIP-009 debe cerrarse antes de declarar terminada Iteración 1.
+Estos riesgos no autorizan a iniciar Market Data. CIP-005 permanece diferida y no forma parte de este cierre.

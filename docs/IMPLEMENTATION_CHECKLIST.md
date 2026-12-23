@@ -6,7 +6,7 @@
 - `[ ]` **En progreso:** existe trabajo parcial, pero no cumple todos los criterios.
 - `[x]` **Completada:** satisface criterios y tiene evidencia verificable.
 
-El porcentaje se calcula únicamente con tareas `[x]`. Estado actual: **8/63 = 12.70%**.
+El porcentaje se calcula únicamente con tareas `[x]`. Estado actual: **9/63 = 14.29%**.
 
 ## Iteración 1 — Fundación formal y operativa
 
@@ -58,17 +58,17 @@ El porcentaje se calcula únicamente con tareas `[x]`. Estado actual: **8/63 = 1
 - **Dependencias:** CIP-002.
 - **Evidencia/pruebas:** envelope ADR-009; tests 404/409/422/500; 404 real devolvió `NOT_FOUND` con `request_id`; validación omitió el valor de entrada; 500 ocultó el mensaje interno.
 
-### [ ] CIP-009 — Toolchain reproducible y CI
-- **Estado:** En progreso.
+### [x] CIP-009 — Toolchain reproducible y CI
+- **Estado:** Completada.
 - **Criterios de aceptación:** Python 3.12 y Node 22 fijados; lockfiles; dependencias runtime/dev separadas; lint, tipado, tests y builds en CI.
 - **Dependencias:** CIP-001 a CIP-003.
-- **Evidencia/pruebas:** Ruff, mypy strict, ESLint, Prettier, Vitest (3 tests) y workflow `.github/workflows/ci.yml` existen y pasaron en local. CI de GitHub aún no está verde: el primer run falló porque `setup-python` no encontró 3.12.10 en Ubuntu 26.04. No se marca completada hasta un run verde.
+- **Evidencia/pruebas:** Ruff, mypy strict, ESLint, Prettier y Vitest (3 tests) pasaron en local. GitHub Actions run `51238104713` quedó verde en backend, frontend, integración y Compose: https://github.com/AlejandroHR14/cip/actions/runs/51238104713
 
 ### [x] CIP-010 — Seguridad, readiness y operación local
 - **Estado:** Completada.
 - **Criterios de aceptación:** liveness/readiness separados; healthchecks de app; bind de red documentado; secretos sin defaults inseguros; runbook local.
 - **Dependencias:** CIP-002, CIP-004, CIP-007 a CIP-009.
-- **Evidencia/pruebas:** `/health` permaneció 200 con Redis o PostgreSQL en pausa; `/ready` devolvió 503 y recuperó 200; Compose usa readiness; runbook actualizado. CIP-009 sigue abierto, pero los criterios propios de CIP-010 quedaron verificados. El orden de dependencia del checklist no impide validar readiness una vez CIP-004/007/008 existen.
+- **Evidencia/pruebas:** `/health` permaneció 200 con Redis o PostgreSQL en pausa; `/ready` devolvió 503 y recuperó 200; Compose usa readiness; runbook local actualizado con diagnóstico, logs y preservación de volúmenes.
 
 ## Iteración 2A — REST histórico y persistencia
 
