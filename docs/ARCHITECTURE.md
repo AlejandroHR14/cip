@@ -16,6 +16,8 @@ La implementación actual es una fundación, no el monolito modular completo:
 - `frontend/src/App.tsx`: pantalla fundacional y consulta de liveness.
 - `frontend/nginx.conf`: SPA y proxy same-origin hacia backend.
 - `docker-compose.yml`: PostgreSQL, Redis, backend, frontend y Ollama opcional.
+- `backend/pyproject.toml` + `backend/uv.lock`: dependencias Python 3.12 reproducibles.
+- `frontend/package.json` + `frontend/package-lock.json`: dependencias Node.js 22 reproducibles.
 
 PostgreSQL, Redis, HTTPX y Ollama no están conectados al código de aplicación. No existen todavía módulos de dominio, migraciones, repositorios, workers ni datos de mercado.
 
@@ -171,6 +173,7 @@ Es opcional y degradable. El provider abstrae modelo/runtime. No se descargan mo
 
 - `.env` y credenciales nunca se versionan.
 - PostgreSQL, Redis y Ollama no se publican a Internet.
+- Backend y frontend se publican en loopback por defecto durante desarrollo.
 - Los logs no contienen secretos ni payloads sensibles.
 - V1 carece de credenciales de exchange y de rutas de ejecución.
 - V2 requiere mínimo privilegio, sin retiros, testnet primero y trading real deshabilitado por defecto.
@@ -187,13 +190,21 @@ Se separan:
 
 Los backups no se consideran válidos hasta demostrar una restauración.
 
-## 11. Riesgos arquitectónicos actuales
+## 11. Entornos y despliegue
 
-1. La configuración incluye una contraseña de desarrollo por defecto en código.
-2. No hay repositorio Git ni CI.
-3. PostgreSQL/Redis están declarados, pero la aplicación no verifica readiness.
-4. El frontend no tiene lockfile ni tests.
-5. Docker y Python 3.12 no están disponibles en el entorno auditado.
-6. El frontend se publica en todas las interfaces por defecto, aunque backend y Ollama usan loopback.
+El entorno local primario es Windows con Python 3.12, uv, Node.js 22, npm y Docker Compose. PostgreSQL y Redis se ejecutan en contenedores; no se requieren instalaciones nativas. Los locks son entradas obligatorias de los builds.
+
+El destino previsto es Ubuntu Server 24.04 LTS en un VPS Contabo. La topología propuesta usa un reverse proxy TLS público, frontend y backend privados/loopback, y PostgreSQL/Redis únicamente en la red Docker. Ollama permanece deshabilitado hasta evaluar hardware.
+
+La configuración de desarrollo no se considera automáticamente apta para producción. Secrets mediante archivo/manager, readiness real, backups, observabilidad, límites de recursos y rollback pertenecen a CIP-010/CIP-057. Véanse `DEVELOPMENT_ENVIRONMENT.md` y `DEPLOYMENT_UBUNTU.md`.
+
+## 12. Riesgos arquitectónicos actuales
+
+1. No hay CI, lint ni análisis de tipos backend automatizados.
+2. PostgreSQL/Redis están declarados, pero la aplicación no verifica readiness ni abre conexiones.
+3. El frontend no tiene tests; `npm test` falla por ausencia de archivos.
+4. El TestClient backend emite una advertencia de deprecación de Starlette respecto a `httpx`.
+5. Los secretos de Compose se interpolan como variables de entorno; producción requiere hardening.
+6. Imágenes base y servicios todavía necesitan una política de actualización/pin para producción.
 
 Estos riesgos pertenecen a Iteración 1 y deben resolverse antes de declarar lista la fundación.

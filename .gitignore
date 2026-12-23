@@ -1,13 +1,49 @@
+# Environment and secrets
 .env
+.env.*
+!.env.example
+secrets/
+*.key
+*.pem
+*.p12
+*.pfx
+*.kdbx
+id_rsa*
+id_ed25519*
+backups/
+
+# Python
 .venv/
+venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.pyright/
 .coverage
+coverage.xml
 htmlcov/
+
+# Node / frontend
 node_modules/
 dist/
 .vite/
+coverage/
+
+# Temporary and local files
+*.log
+*.tmp
+*.temp
+*.swp
+*~
+tmp/
+temp/
+.cache/
+
+# IDE and operating system
 .idea/
 .vscode/
 .DS_Store
+Thumbs.db
+Desktop.ini

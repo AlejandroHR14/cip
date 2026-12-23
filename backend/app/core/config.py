@@ -8,10 +8,10 @@ class Settings(BaseSettings):
     app_version: str = "0.1.0"
     environment: str = "development"
     api_v1_prefix: str = "/api/v1"
-    cors_origins: str = "http://localhost:5173"
+    cors_origins: str = "http://localhost:5173,http://localhost:8080"
 
-    database_url: str = "postgresql+asyncpg://cip:cip_dev_password@postgres:5432/cip"
-    redis_url: str = "redis://redis:6379/0"
+    database_url: str | None = None
+    redis_url: str | None = None
 
     # Reserved for public market-data access in Iteration 2. No exchange secrets here.
     binance_market_data_enabled: bool = False

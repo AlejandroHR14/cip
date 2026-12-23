@@ -21,6 +21,8 @@ La fuente de verdad persistente se mantiene en:
 - [Checklist verificable](docs/IMPLEMENTATION_CHECKLIST.md)
 - [Arquitectura](docs/ARCHITECTURE.md)
 - [Decisiones arquitectónicas](docs/architecture-decisions.md)
+- [Entorno de desarrollo](docs/DEVELOPMENT_ENVIRONMENT.md)
+- [Despliegue Ubuntu propuesto](docs/DEPLOYMENT_UBUNTU.md)
 - [Registro de desarrollo](docs/DEVELOPMENT_LOG.md)
 - [Estado ejecutivo](docs/PROJECT_STATUS.md)
 
@@ -28,19 +30,20 @@ No se debe inferir el avance únicamente por la presencia de archivos o contened
 
 ## Requisitos
 
-- Docker Engine + Docker Compose v2.
 - Git.
-- Para desarrollo local opcional: Python 3.12 y Node.js 22.
+- Python 3.12 y [uv](https://docs.astral.sh/uv/) para desarrollo backend.
+- Node.js 22 LTS y npm 10 para desarrollo frontend.
+- Docker Engine + Docker Compose plugin para el stack completo.
 
 ## Primer arranque
 
-```bash
-cp .env.example .env
+```powershell
+Copy-Item .env.example .env
 ```
 
-Edita `.env` y establece `POSTGRES_PASSWORD` con una contraseña larga y aleatoria. Después:
+Edita `.env` y establece `POSTGRES_PASSWORD` con una contraseña larga, aleatoria y URL-safe. Después:
 
-```bash
+```powershell
 docker compose config
 docker compose up --build -d
 docker compose ps
@@ -55,8 +58,9 @@ URLs locales:
 
 Comprobación:
 
-```bash
-curl http://localhost:8000/api/v1/health
+```powershell
+curl.exe --fail http://127.0.0.1:8000/api/v1/health
+curl.exe --fail http://127.0.0.1:8080/api/v1/health
 ```
 
 Respuesta esperada:
@@ -69,7 +73,7 @@ Respuesta esperada:
 
 No iniciar en el primer arranque. Cuando el servidor tenga recursos suficientes:
 
-```bash
+```powershell
 docker compose --profile ai up -d ollama
 docker compose exec ollama ollama list
 ```
@@ -78,14 +82,25 @@ La API de Ollama queda publicada únicamente en loopback del host. No expongas e
 
 ## Pruebas backend
 
-```bash
+```powershell
 cd backend
-python -m venv .venv
-# Windows: .venv\\Scripts\\activate
-# Linux/macOS: source .venv/bin/activate
-pip install -r requirements.txt
-pytest
+uv sync --frozen
+uv run pytest
 ```
+
+`backend/pyproject.toml` y `backend/uv.lock` son la fuente reproducible. `requirements.txt` ya no contiene dependencias.
+
+## Build y pruebas frontend
+
+```powershell
+cd frontend
+npm ci
+npm run build
+npm audit
+npm test
+```
+
+El build está validado con Node.js 22. Actualmente no existen tests frontend y `npm test` termina con código 1; no debe interpretarse como una suite aprobada.
 
 ## Iteración 1 — alcance
 

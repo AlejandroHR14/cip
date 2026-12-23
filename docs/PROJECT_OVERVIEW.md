@@ -72,12 +72,12 @@ La IA nunca se comunica directamente con el Execution Engine.
 
 La fundación existe, pero no está cerrada:
 
-- Implementado: aplicación FastAPI mínima, endpoint liveness, interfaz React inicial, proxy Nginx/Vite, definiciones Compose para PostgreSQL y Redis, y perfil opcional de Ollama.
-- Compilado: frontend de producción con Node.js 18.17.0; el proyecto declara Node.js 22 como objetivo.
-- Validado estáticamente: sintaxis del backend con Python 3.11.4.
-- No validado en ejecución: backend y pruebas pytest, porque Python 3.12 y las dependencias no están disponibles en el entorno.
-- No validado: Docker Compose y servicios, porque Docker no está instalado.
-- Preparado, no implementado: integración de PostgreSQL, Redis, Ollama y Binance en el código de aplicación.
-- Ausente: repositorio Git, lockfile frontend, migraciones Alembic, logging estructurado, manejo centralizado de excepciones, tests frontend y CI.
+- Git está inicializado, sincronizado con `origin/main` en GitHub y cuenta con política de contribución/exclusión de secretos.
+- Python 3.12.10 y Node.js 22.22.0 están validados; `uv.lock` y `package-lock.json` fijan dependencias.
+- El test backend pasa con pytest; el frontend compila y responde integrado mediante Nginx.
+- Docker Compose construye y ejecuta PostgreSQL, Redis, backend y frontend con healthchecks; Ollama no se inicia.
+- Backend y frontend publican solo en loopback; PostgreSQL y Redis permanecen internos.
+- Preparado, no implementado: conexiones de aplicación a PostgreSQL/Redis, Ollama y Binance.
+- Ausente: migraciones Alembic, logging estructurado, manejo centralizado de excepciones, readiness de dependencias, tests frontend, lint/tipado backend y CI.
 
 El avance ejecutivo y los bloqueantes se mantienen en [PROJECT_STATUS.md](PROJECT_STATUS.md). Los identificadores inmutables y el orden de entrega se mantienen en [ROADMAP.md](ROADMAP.md).

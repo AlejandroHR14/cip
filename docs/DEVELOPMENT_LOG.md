@@ -1,6 +1,75 @@
 # CIP — Development Log
 
+## 2026-12-22 — Iteración 1: entorno reproducible y validación Docker
+
+### Objetivo
+
+Preparar Windows para desarrollo con Python 3.12, uv, Node.js 22, npm y Docker; validar Git/GitHub y el stack local; proponer despliegue Ubuntu 24.04 sin iniciar Market Data ni Ollama.
+
+### Funcionalidades desarrolladas
+
+- GitHub remoto y sincronización de `main` verificados.
+- Política de ramas, commits, secretos y validaciones en `CONTRIBUTING.md`.
+- `.gitignore` ampliado y `.gitattributes` añadido.
+- Backend migrado a `pyproject.toml` + `uv.lock`; runtime y desarrollo separados.
+- Frontend fijado a Node 22/npm 10 con `package-lock.json`; Docker usa `npm ci`.
+- Tooling Vite/Vitest actualizado para eliminar vulnerabilidades conocidas del lock inicial.
+- Dockerfiles con instalaciones frozen y `.dockerignore`.
+- Healthchecks de backend/frontend; puertos web en loopback; PostgreSQL/Redis internos.
+- Default inseguro de `DATABASE_URL` eliminado.
+- Runbooks de desarrollo Windows y propuesta de despliegue Ubuntu/Contabo.
+- Evaluación de Ruff, mypy, ESLint y Prettier documentada sin añadirlos.
+
+No se implementó CIP-011 a CIP-016 ni se inició Ollama.
+
+### Archivos relevantes
+
+- `.python-version`, `.node-version`, `.gitattributes`, `.gitignore`, `.env.example`
+- `CONTRIBUTING.md`
+- `backend/pyproject.toml`, `backend/uv.lock`, `backend/Dockerfile`, `backend/.dockerignore`
+- `frontend/package.json`, `frontend/package-lock.json`, `frontend/Dockerfile`, `frontend/.dockerignore`
+- `docker-compose.yml`
+- `docs/DEVELOPMENT_ENVIRONMENT.md`, `docs/DEPLOYMENT_UBUNTU.md`
+- `docs/DECISIONS/ADR-008-REPRODUCIBLE-DEPENDENCIES.md`
+
+### Pruebas y validaciones ejecutadas
+
+- Git: remoto `https://github.com/AlejandroHR14/cip.git` accesible; `HEAD` remoto coincidió con local antes de estos cambios; divergencia `0/0`.
+- `git check-ignore`: `.env*`, venvs, `node_modules`, `dist`, logs, temporales, `secrets/` y claves privadas ignorados; `.env.example` intencionalmente versionado.
+- Toolchain: Python 3.12.10, uv 0.14.0, Node 22.22.0, npm 10.9.4, Docker 29.10.2 y Compose plugin 5.8.1.
+- `uv lock` y `uv sync --frozen`: exitosos, 35 paquetes resueltos.
+- Primer `uv run pytest -q`: falló en colección porque `app` no estaba en `pythonpath`; se configuró pytest.
+- Segundo `uv run pytest -q`: `1 passed`, con una advertencia Starlette/httpx.
+- Lock npm inicial: 6 vulnerabilidades de desarrollo (3 moderadas, 3 críticas), runtime 0.
+- Vite/Vitest/plugin React actualizados; `npm ci`, `npm run build` y `npm audit`: exitosos, 0 vulnerabilidades.
+- `npm test`: falló porque no existen archivos de test.
+- `docker compose config --quiet`: exitoso.
+- `docker compose up --build -d`: imágenes backend/frontend construidas; cuatro servicios iniciados.
+- PostgreSQL, Redis, backend y frontend: `healthy`.
+- Liveness directo y a través de Nginx: `{"status":"ok"}`.
+- `pg_isready`: accepting connections; `redis-cli ping`: `PONG`.
+- `docker compose ps ollama`: vacío; Ollama no se inició.
+- `docker compose down`: exitoso; volúmenes conservados.
+
+### Resultado
+
+CIP-001, CIP-002 y CIP-003 satisfacen sus criterios y se marcan completadas. CIP-004, CIP-005, CIP-009 y CIP-010 permanecen en progreso por integración/readiness, evaluación Ollama, tooling/CI y hardening pendientes. Avance global: 4/63 (6.35%).
+
+### Problemas conocidos
+
+- No hay tests frontend.
+- TestClient emite una advertencia de deprecación Starlette/httpx.
+- La aplicación no conecta todavía PostgreSQL/Redis.
+- No hay lint, typecheck backend ni CI.
+- Production Compose, reverse proxy, secret files, backups y observabilidad aún son propuestas.
+
+### Próximos pasos
+
+Cerrar CIP-007 a CIP-010 y completar la integración requerida por CIP-004 antes de solicitar aprobación de Iteración 2A. No iniciar Market Data automáticamente.
+
 ## 2026-12-22 — Iteración 1: auditoría e inicialización formal
+
+> Registro histórico del estado inicial. Sus bloqueantes de Git/toolchain/Docker fueron superados por la entrada de entorno reproducible del mismo día; se conserva para trazabilidad.
 
 ### Objetivo
 

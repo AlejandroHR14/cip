@@ -6,39 +6,39 @@
 - `[ ]` **En progreso:** existe trabajo parcial, pero no cumple todos los criterios.
 - `[x]` **Completada:** satisface criterios y tiene evidencia verificable.
 
-El porcentaje se calcula únicamente con tareas `[x]`. Estado actual: **1/63 = 1.59%**.
+El porcentaje se calcula únicamente con tareas `[x]`. Estado actual: **4/63 = 6.35%**.
 
 ## Iteración 1 — Fundación formal y operativa
 
-### [ ] CIP-001 — Inicialización y gobierno del repositorio Git
-- **Estado:** En progreso.
+### [x] CIP-001 — Inicialización y gobierno del repositorio Git
+- **Estado:** Completada.
 - **Criterios de aceptación:** repositorio Git inicializado; `.gitignore` validado; política de ramas/commits y protección de secretos documentada.
 - **Dependencias:** ninguna.
-- **Evidencia/pruebas:** estructura y `.gitignore` presentes; `git status` devolvió “not a git repository” el 2026-12-22.
+- **Evidencia/pruebas:** `main` está sincronizada con `origin/main` en `https://github.com/AlejandroHR14/cip.git`; `git ls-remote` respondió; exclusiones verificadas con `git check-ignore`; política documentada en `CONTRIBUTING.md`.
 
-### [ ] CIP-002 — Backend FastAPI base y liveness
-- **Estado:** En progreso.
+### [x] CIP-002 — Backend FastAPI base y liveness
+- **Estado:** Completada.
 - **Criterios de aceptación:** Python 3.12; configuración por entorno sin secretos inseguros; API v1 y liveness; pytest ejecutado.
 - **Dependencias:** CIP-001.
-- **Evidencia/pruebas:** implementación y un test presentes; `compileall` pasó con Python 3.11.4; pytest no se ejecutó por dependencia ausente y Python objetivo no disponible.
+- **Evidencia/pruebas:** Python 3.12.10 fijado; default de contraseña eliminado; `uv run pytest -q` resultó `1 passed` con una advertencia de deprecación; liveness respondió en contenedor.
 
-### [ ] CIP-003 — Frontend React/Vite base y conectividad
-- **Estado:** En progreso.
+### [x] CIP-003 — Frontend React/Vite base y conectividad
+- **Estado:** Completada.
 - **Criterios de aceptación:** React/TypeScript estricto; pantalla base; consulta de liveness; build de producción exitoso.
 - **Dependencias:** CIP-002.
-- **Evidencia/pruebas:** `npm run build` exitoso el 2026-12-22 con Node 18.17.0; la consulta real de liveness, cobertura automatizada y validación con Node 22 siguen pendientes.
+- **Evidencia/pruebas:** Node.js 22.22.0; `npm ci`, `npm run build` y `npm audit` exitosos; API respondió mediante Nginx en `127.0.0.1:8080/api/v1/health`. Tests frontend siguen bajo CIP-009.
 
 ### [ ] CIP-004 — PostgreSQL y Redis en Docker Compose
 - **Estado:** En progreso.
 - **Criterios de aceptación:** servicios con persistencia y healthchecks; configuración Compose válida; conectividad real desde backend.
 - **Dependencias:** CIP-001.
-- **Evidencia/pruebas:** definiciones, volúmenes y healthchecks presentes; no validados porque Docker no está instalado; backend todavía no usa ambos servicios.
+- **Evidencia/pruebas:** Compose config/build/up exitosos; PostgreSQL y Redis healthy; `pg_isready` y `redis-cli ping` exitosos. La aplicación todavía no abre conexiones, por lo que la tarea no está completada.
 
 ### [ ] CIP-005 — Ollama opcional mediante profile
 - **Estado:** En progreso.
 - **Criterios de aceptación:** servicio no requerido por el stack base; acceso restringido; hardware evaluado antes de instalar modelos; arranque comprobado.
 - **Dependencias:** CIP-004.
-- **Evidencia/pruebas:** profile `ai` y bind loopback presentes; no se inició ni se instaló un modelo.
+- **Evidencia/pruebas:** profile `ai` y bind loopback presentes; `docker compose ps ollama` quedó vacío durante el arranque base. No se inició ni se instaló un modelo por decisión explícita.
 
 ### [x] CIP-006 — Fuente de verdad documental y ADR
 - **Estado:** Completada.
@@ -59,16 +59,16 @@ El porcentaje se calcula únicamente con tareas `[x]`. Estado actual: **1/63 = 1
 - **Evidencia/pruebas:** no implementado.
 
 ### [ ] CIP-009 — Toolchain reproducible y CI
-- **Estado:** Pendiente.
+- **Estado:** En progreso.
 - **Criterios de aceptación:** Python 3.12 y Node 22 fijados; lockfiles; dependencias runtime/dev separadas; lint, tipado, tests y builds en CI.
 - **Dependencias:** CIP-001 a CIP-003.
-- **Evidencia/pruebas:** no hay CI, lockfile, lint ni typecheck backend; Vitest existe sin tests.
+- **Evidencia/pruebas:** `.python-version`, `.node-version`, `pyproject.toml`, `uv.lock`, engines npm y `package-lock.json` validados; runtime/dev Python separados; faltan lint, typecheck backend, tests frontend y CI.
 
 ### [ ] CIP-010 — Seguridad, readiness y operación local
-- **Estado:** Pendiente.
+- **Estado:** En progreso.
 - **Criterios de aceptación:** liveness/readiness separados; healthchecks de app; bind de red documentado; secretos sin defaults inseguros; runbook local.
 - **Dependencias:** CIP-002, CIP-004, CIP-007 a CIP-009.
-- **Evidencia/pruebas:** liveness existe; readiness, healthcheck de backend y validación integrada están ausentes.
+- **Evidencia/pruebas:** contraseña default eliminada; backend/frontend en loopback; healthchecks y runbook local validados. Faltan readiness de dependencias, secret files/manager y hardening de producción.
 
 ## Iteración 2A — REST histórico y persistencia
 
